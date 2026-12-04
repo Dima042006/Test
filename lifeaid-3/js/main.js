@@ -17,6 +17,10 @@
   ];
   const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
 
+  /* Cart counter (demo) */
+  let cart = 0;
+  const addToCart = (k = 1) => { cart += k; swapText(document.querySelector('[data-cart]'), String(cart)); };
+
   /* Scroll loop */
   const fns = [];
   let ticking = false;
@@ -88,6 +92,8 @@
       swapText($('[data-hero-name]'), p.name);
       swapText($('[data-hero-sub]'), p.sub);
       swapText($('[data-hero-price]'), (id === 'immutines' ? 'vanaf ' : '') + euro(p.price));
+      const img = $('[data-mini-img]');
+      if (img) { img.style.opacity = '0'; setTimeout(() => { img.src = `assets/img/${id}.png`; img.style.opacity = '1'; }, 300); }
       if (scrollY < innerHeight * 0.45) swapText($('[data-title]'), p.name);
       window.LifeAidHero && window.LifeAidHero.show(id);
       restart();
@@ -102,6 +108,13 @@
     list.addEventListener('click', () => { touched = true; clearInterval(timer); });
     $('.hero__gl').addEventListener('pointerdown', () => { touched = true; clearInterval(timer); });
     $('[data-hero-buy]').addEventListener('click', () => window.__pickCard && window.__pickCard(heroId));
+    const step = (d) => { touched = true; clearInterval(timer); const i = PRODUCTS.findIndex((p) => p.id === heroId); set(PRODUCTS[(i + d + PRODUCTS.length) % PRODUCTS.length].id); };
+    $('[data-mini-prev]').addEventListener('click', () => step(-1));
+    $('[data-mini-next]').addEventListener('click', () => step(1));
+    $('[data-mini-add]').addEventListener('click', () => {
+      addToCart(); const lab = $('[data-mini-add-label]');
+      swapText(lab, 'Toegevoegd ✓'); setTimeout(() => swapText(lab, 'In winkelmand +'), 1500);
+    });
     setTimeout(restart, 2500);
   }
 
@@ -167,9 +180,6 @@
   }
 
   /* ---------- Product picker card ---------- */
-  let cart = 0;
-  const cartEl = $('[data-cart]');
-  const addToCart = (k = 1) => { cart += k; swapText(cartEl, String(cart)); };
 
   function card() {
     const wrap = $('.card__sizes'); if (!wrap) return;
