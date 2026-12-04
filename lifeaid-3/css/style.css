@@ -86,7 +86,7 @@ body.is-loaded .preloader { clip-path: inset(0 0 100% 0); pointer-events: none; 
 
 /* ---------- Hero ---------- */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.hero { position: relative; height: 100vh; min-height: calc(720 * var(--s)); overflow: hidden; color: #fff; background: var(--deep); }
+.hero { position: relative; height: 100vh; min-height: calc(720 * var(--s)); overflow: hidden; color: #fff; background: #0c140a; }
 .hero__stage { position: absolute; inset: 0; transform: scale(1.07); transition: transform 2.4s var(--ease) .3s; will-change: transform; }
 body.is-loaded .hero__stage { transform: scale(1); }
 .hero__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -94,8 +94,8 @@ body.is-loaded .hero__stage { transform: scale(1); }
 .gl-ready .hero__fallback { display: none; }
 .hero__shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: var(--deep);
   box-shadow: inset 0 calc(160 * var(--s)) calc(140 * var(--s)) calc(-60 * var(--s)) rgba(28,39,23,.65); }
-.hero__h1 { position: fixed; z-index: 40; left: 50%; top: calc(64 * var(--s)); transform-origin: 50% 0;
-  font-weight: 400; font-size: calc(210 * var(--s)); line-height: .86; letter-spacing: -.035em; text-transform: uppercase;
+.hero__h1 { position: fixed; z-index: 40; left: 50%; top: calc(76 * var(--s)); transform-origin: 50% 0;
+  font-weight: 400; font-size: calc(132 * var(--s)); line-height: .86; letter-spacing: -.035em; text-transform: uppercase;
   white-space: nowrap; text-align: center; color: #eef2e6; pointer-events: none; will-change: transform; translate: -50% 0; }
 .hero__h1 .line:nth-child(2) .line__in { transition-delay: .12s; }
 body:not(.is-loaded) .hero__h1 .line__in { transform: translateY(110%); }

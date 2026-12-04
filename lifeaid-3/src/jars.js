@@ -286,9 +286,9 @@ varying vec2 vUv;
 void main(){
   vec2 p = vUv - vec2(0.5, 0.40); p.x *= 1.6;
   float d = length(p);
-  vec3 c0 = vec3(0.075, 0.105, 0.055);   // light spot
-  vec3 c1 = vec3(0.022, 0.034, 0.017); // mid
-  vec3 c2 = vec3(0.007, 0.011, 0.006);  // edge (dark green)
+  vec3 c0 = vec3(0.034, 0.05, 0.025);   // light spot
+  vec3 c1 = vec3(0.011, 0.018, 0.008); // mid
+  vec3 c2 = vec3(0.003, 0.005, 0.0025);  // edge (dark green)
   vec3 col = mix(c0, c1, smoothstep(0.0, 0.42, d));
   col = mix(col, c2, smoothstep(0.35, 0.95, d));
   gl_FragColor = vec4(col, 1.0);
@@ -304,11 +304,16 @@ function initHero(canvas) {
   bg.position.set(0, 4, -16); scene.add(bg);
 
   // the lineup
-  const order = ['silicium', 'tmq-serum', 'triphala', 'tmq-caps', 'immutines', 'ecs-balance'];
-  const xs = [-4.6, -2.9, -1.2, 0.9, 2.6, 4.3].map((v) => v * 1.05);
+  // two versions: all six jars (default) or one jar (?jars=1 or data-mode="single")
+  const single = new URLSearchParams(location.search).get('jars') === '1' || canvas.dataset.mode === 'single';
+  const order = single ? ['tmq-caps'] : ['silicium', 'tmq-serum', 'triphala', 'tmq-caps', 'immutines', 'ecs-balance'];
+  const xs = single ? [0] : [-4.6, -2.9, -1.2, 0.9, 2.6, 4.3].map((v) => v * 1.05);
+  const baseScale = single ? 1.3 : 1;
   const jars = order.map((id, i) => {
-    const j = makeProduct(id, renderer); j.position.set(xs[i], -4, i % 2 ? -0.4 : 0.3); j.rotation.y = (i - 2.5) * -0.08; scene.add(j); return j;
+    const j = makeProduct(id, renderer); j.scale.setScalar(baseScale);
+    j.position.set(xs[i], -4, single ? 0 : (i % 2 ? -0.4 : 0.3)); scene.add(j); return j;
   });
+  let spin = 0;
   camera.position.set(0, 2.2, 24); const look = new Vector3(0, 3.7, 0); camera.lookAt(look);
 
   // render targets
@@ -356,10 +361,13 @@ function initHero(canvas) {
       if (intro === 0) drops.push({ x: 0.5, y: 0.3, f: 0.5, r: 0.07 });
       intro = Math.min(1, intro + dt / 2.4);
     }
+    if (!reduceMotion) spin += dt * 0.32;
     jars.forEach((j, i) => {
       const k = smooth(clamp01(intro * 1.6 - i * 0.1));
       j.position.y = (1 - k) * -4.5 + (reduceMotion ? 0 : Math.sin(t * 0.8 + i * 1.2) * 0.04);
-      j.rotation.y = (i - 2.5) * -0.08 + (1 - k) * 1.4 + (reduceMotion ? 0 : Math.sin(t * 0.35 + i) * 0.12);
+      j.rotation.y = single
+        ? -0.35 + (1 - k) * 2.4 + spin
+        : (i - 2.5) * -0.08 + (1 - k) * 1.4 + (reduceMotion ? 0 : Math.sin(t * 0.35 + i) * 0.12);
     });
     camX += (((mx - 0.5) * 1.6) - camX) * 0.04; camY += (((my - 0.5) * 0.8) - camY) * 0.04;
     camera.position.set(camX, 2.2 + camY, 24); camera.lookAt(look);
