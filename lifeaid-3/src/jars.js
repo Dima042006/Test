@@ -339,16 +339,8 @@ function initHero(canvas) {
   };
   new ResizeObserver(setup).observe(canvas); setup();
 
-  // pointer → drops
-  let mx = 0.5, my = 0.5, lastX = null, lastY = null, energy = 0, camX = 0, camY = 0;
-  const host = canvas.parentElement;
-  host.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width; const y = 1 - (e.clientY - r.top) / r.height;
-    if (lastX !== null) energy = Math.min(1, energy + Math.hypot(x - lastX, y - lastY) * 18);
-    lastX = mx = x; lastY = my = y;
-  });
-  host.addEventListener('pointerleave', () => { lastX = lastY = null; });
+  // no pointer interaction in the intro (water only moves by itself)
+  const mx = 0.5, my = 0.5, lastX = null, energy = 0;
 
   // idle drops so the water is alive without a mouse
   let nextDrop = 0.8; const drops = [];
@@ -369,8 +361,6 @@ function initHero(canvas) {
         ? -0.35 + (1 - k) * 2.4 + spin
         : (i - 2.5) * -0.08 + (1 - k) * 1.4 + (reduceMotion ? 0 : Math.sin(t * 0.35 + i) * 0.12);
     });
-    camX += (((mx - 0.5) * 1.6) - camX) * 0.04; camY += (((my - 0.5) * 0.8) - camY) * 0.04;
-    camera.position.set(camX, 2.2 + camY, 24); camera.lookAt(look);
 
     if (!reduceMotion) {
       nextDrop -= dt;
@@ -388,7 +378,6 @@ function initHero(canvas) {
       renderer.setRenderTarget(simB); renderer.render(simScene, fsCam);
       [simA, simB] = [simB, simA];
     }
-    energy *= 0.86;
     // 3) composite to screen
     outMat.uniforms.tScene.value = sceneRT.texture; outMat.uniforms.tSim.value = simA.texture; outMat.uniforms.time.value = t;
     renderer.setRenderTarget(null); renderer.render(outScene, fsCam);
