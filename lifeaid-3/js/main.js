@@ -68,10 +68,41 @@
     const el = $('[data-title]');
     const sections = $$('[data-title-name]');
     fns.push(() => {
-      let name = 'TMQ caps';
+      let name = byId[heroId].name;
       sections.forEach((s) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) name = s.dataset.titleName; });
       swapText(el, name);
     });
+  }
+
+
+  /* ---------- Hero product switcher (3D jar swaps in jars.min.js) ---------- */
+  let heroId = 'tmq-caps';
+  function hero() {
+    const list = $('.hero__list'); if (!list) return;
+    list.innerHTML = PRODUCTS.map((p, i) => `<li><button class="hero__opt" type="button" role="radio" aria-checked="${i === 0}" data-id="${p.id}">0${i + 1} ${p.name}</button></li>`).join('');
+    const set = (id) => {
+      if (id === heroId) return;
+      heroId = id; const p = byId[id]; const i = PRODUCTS.indexOf(p);
+      $$('.hero__opt', list).forEach((b) => b.setAttribute('aria-checked', String(b.dataset.id === id)));
+      swapText($('[data-hero-n]'), `(0${i + 1} / 06)`);
+      swapText($('[data-hero-name]'), p.name);
+      swapText($('[data-hero-sub]'), p.sub);
+      swapText($('[data-hero-price]'), (id === 'immutines' ? 'vanaf ' : '') + euro(p.price));
+      if (scrollY < innerHeight * 0.45) swapText($('[data-title]'), p.name);
+      window.LifeAidHero && window.LifeAidHero.show(id);
+      restart();
+    };
+    list.addEventListener('click', (e) => { const b = e.target.closest('.hero__opt'); if (b) set(b.dataset.id); });
+    // auto-advance every 7 s until the visitor picks one
+    let timer, touched = false;
+    const restart = () => { clearInterval(timer); if (reduce || touched) return; timer = setInterval(() => {
+      if (scrollY > innerHeight) return;
+      const i = PRODUCTS.findIndex((p) => p.id === heroId); set(PRODUCTS[(i + 1) % PRODUCTS.length].id);
+    }, 7000); };
+    list.addEventListener('click', () => { touched = true; clearInterval(timer); });
+    $('.hero__gl').addEventListener('pointerdown', () => { touched = true; clearInterval(timer); });
+    $('[data-hero-buy]').addEventListener('click', () => window.__pickCard && window.__pickCard(heroId));
+    setTimeout(restart, 2500);
   }
 
   /* ---------- Story: picture column drifts ---------- */
@@ -163,6 +194,7 @@
     });
     const buy = $('[data-card-buy]');
     buy.addEventListener('click', () => { addToCart(); swapText($('[data-card-price]'), 'Toegevoegd'); setTimeout(() => set(selected), 1400); });
+    window.__pickCard = set;
     // collection cards pick a product in the card
     $$('[data-pick]').forEach((a) => a.addEventListener('click', () => set(a.dataset.pick)));
   }
@@ -236,7 +268,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    preloader(); reveal(); headerTitle(); storyParallax(); steps(); gallery(); card(); cursorLabel(); reviews(); composer(); news();
+    preloader(); reveal(); hero(); headerTitle(); storyParallax(); steps(); gallery(); card(); cursorLabel(); reviews(); composer(); news();
     tick();
   });
 })();

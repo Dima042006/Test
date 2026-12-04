@@ -239,20 +239,32 @@ const clamp01 = (t) => Math.min(Math.max(t, 0), 1);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ */
-/* 1. Hero: one jar, drag to rotate                                     */
+/* 1. Hero: product switcher, drag to rotate                           */
 /* ------------------------------------------------------------------ */
 function initHero(canvas) {
-  const st = createStage(canvas, { fov: 24, exposure: 1.05 });
-  const jar = makeProduct('tmq-caps', st.renderer);
-  jar.position.y = -1.75;
-  const pivot = new Group(); pivot.add(jar); st.scene.add(pivot);
-  st.camera.position.set(0, 0.9, 12.5); st.camera.lookAt(0, 0.1, 0);
+  const st = createStage(canvas, { fov: 24, exposure: 1.08 });
+  const cache = {};
+  const get = (id) => {
+    if (!cache[id]) { const g = makeProduct(id, st.renderer); g.position.y = -g.userData.height / 2; cache[id] = g; }
+    return cache[id];
+  };
+  const pivot = new Group(); st.scene.add(pivot);
+  st.camera.position.set(0, 0.6, 14.6); st.camera.lookAt(0, 0.1, 0);
 
-  let rotY = -0.35, vel = reduceMotion ? 0 : 0.0035, dragging = false, lastX = 0, tiltX = 0, targetTilt = 0;
+  let current = get('tmq-caps'); pivot.add(current);
+  let queued = null; let phase = 'in'; let pt = reduceMotion ? 1 : 0; // phase: 'in' | 'idle' | 'out'
+  let rotY = -0.35, vel = 0, dragging = false, lastX = 0, tiltX = 0, targetTilt = 0;
+
+  const show = (id) => {
+    if (cache[id] === current && phase !== 'out') return;
+    queued = id;
+    if (phase !== 'out') { phase = 'out'; pt = 0; }
+  };
+
   canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-grab'); });
   canvas.addEventListener('pointermove', (e) => {
     const r = canvas.getBoundingClientRect();
-    targetTilt = ((e.clientY - r.top) / r.height - 0.5) * 0.25;
+    targetTilt = ((e.clientY - r.top) / r.height - 0.5) * 0.22;
     if (!dragging) return;
     const dx = e.clientX - lastX; lastX = e.clientX;
     vel = dx * 0.0045; rotY += dx * 0.009;
@@ -260,22 +272,29 @@ function initHero(canvas) {
   const up = () => { dragging = false; canvas.classList.remove('is-grab'); };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 
-  // intro: rise + spin
-  const clock = new Clock(); let intro = reduceMotion ? 1 : 0;
+  const clock = new Clock();
   const loop = () => {
     requestAnimationFrame(loop);
     if (!st.isVisible()) return;
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (intro < 1 && document.body.classList.contains('is-loaded')) intro = Math.min(1, intro + dt / 2.2);
-    const e = smooth(intro);
+    const loaded = document.body.classList.contains('is-loaded');
+    if (phase === 'in' && loaded) { pt = Math.min(1, pt + dt / (reduceMotion ? 0.01 : 1.6)); if (pt >= 1) phase = 'idle'; }
+    if (phase === 'out') {
+      pt = Math.min(1, pt + dt / 0.45);
+      if (pt >= 1) { pivot.remove(current); current = get(queued); pivot.add(current); queued = null; phase = 'in'; pt = 0; }
+    }
     if (!dragging) { vel += ((reduceMotion ? 0 : 0.0035) - vel) * 0.03; rotY += vel; }
     tiltX += (targetTilt - tiltX) * 0.05;
-    pivot.rotation.y = rotY + (1 - e) * 2.4;
-    pivot.rotation.x = tiltX;
-    pivot.position.y = (1 - e) * -2.2;
+    let y = 0, extra = 0, s = 1;
+    if (phase === 'in') { const e = smooth(pt); y = (1 - e) * -2.6; extra = (1 - e) * 2.2; s = 0.85 + e * 0.15; }
+    if (phase === 'out') { const e = pt * pt; y = e * 2.4; extra = -e * 1.6; s = 1 - e * 0.15; }
+    pivot.position.y = y; pivot.rotation.y = rotY + extra; pivot.rotation.x = tiltX; pivot.scale.setScalar(s);
     st.renderer.render(st.scene, st.camera);
   };
   loop();
+  // warm up the other models after the intro so switching is instant
+  setTimeout(() => PRODUCTS.forEach((p) => get(p.id)), 2500);
+  return { show };
 }
 
 /* ------------------------------------------------------------------ */
@@ -417,7 +436,7 @@ async function boot() {
   } catch (e) { /* fall back to system fonts */ }
 
   const hero = document.querySelector('[data-gl-hero]');
-  if (hero) initHero(hero);
+  if (hero) window.LifeAidHero = initHero(hero);
   const steps = document.querySelector('[data-gl-steps]');
   if (steps) initSteps(steps, steps.closest('[data-steps]'));
   const comp = document.querySelector('[data-gl-composer]');
