@@ -4,291 +4,177 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Supplementen | LifeAid™ — For those who know</title>
-  <meta name="description" content="Alle LifeAid™ supplementen: caps, druppels en vloeibaar. Eigen onderzoek, geen private label, met persoonlijk advies.">
+  <meta name="description" content="Alle LifeAid™ supplementen: caps, druppels en vloeibaar. Eigen onderzoek, met persoonlijk advies.">
   <link rel="icon" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;500;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip mono" href="#main">Naar inhoud</a>
+<a class="skip" href="#main">Naar inhoud</a>
 
-<!-- Announcement bar -->
-<div class="announce mono" aria-label="Mededelingen">
-  <div class="announce__track">
-    <span>Vrijblijvend advies op maat</span><i>●</i><span>Alleen verkrijgbaar via ons en therapeuten</span><i>●</i><span>Kiyoh 9,6 — meer dan 95% beveelt ons aan</span><i>●</i><span>Nieuwsbrief: 10% korting</span><i>●</i>
-    <span>Vrijblijvend advies op maat</span><i>●</i><span>Alleen verkrijgbaar via ons en therapeuten</span><i>●</i><span>Kiyoh 9,6 — meer dan 95% beveelt ons aan</span><i>●</i><span>Nieuwsbrief: 10% korting</span><i>●</i>
-  </div>
+<!-- Announcement bar (rotating) -->
+<div class="announce" role="region" aria-label="Mededelingen">
+  <button type="button" class="announce__arrow" data-ann="-1" aria-label="Vorige mededeling"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <p class="announce__msg" data-ann-msg aria-live="polite">Vrijblijvend advies op maat</p>
+  <button type="button" class="announce__arrow" data-ann="1" aria-label="Volgende mededeling"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 </div>
 
-<!-- Header -->
+<!-- Header (transparent over the hero, white after) -->
 <header class="header" data-header>
-  <div class="header__row">
-    <a href="#top" class="logo">LIFEAID™</a>
-    <nav class="cats" aria-label="Categorieën">
-      <a href="#alles" class="cats__link is-active" data-filter="alles">Alles</a>
-      <a href="#caps" class="cats__link" data-filter="caps">Caps</a>
-      <a href="#druppels" class="cats__link" data-filter="druppels">Druppels</a>
-      <a href="#vloeibaar" class="cats__link" data-filter="vloeibaar">Vloeibaar</a>
-    </nav>
-    <div class="header__right">
-      <a href="#therapeuten" class="link-line">Voor therapeuten</a>
-      <a href="#advies" class="link-line">Advies</a>
-      <button type="button" class="cart-btn" data-cart-open aria-haspopup="dialog">Winkelmand <span class="cart-btn__n" data-cart-count>(0)</span></button>
-    </div>
-  </div>
-  <div class="trending" aria-label="Populair">
-    <span class="mono muted">Populair:</span>
-    <a href="#p-tmq-caps" class="chip">TMQ caps</a>
-    <a href="#p-silicium" class="chip">Silicium</a>
-    <a href="#p-triphala" class="chip">Triphala <em>Aanbieding</em></a>
-    <a href="#p-ecs-balance" class="chip">ECS balance</a>
-    <a href="#p-tmq-serum" class="chip">TMQ serum</a>
-    <a href="#p-immutines" class="chip">Immutines</a>
+  <nav class="header__cats" aria-label="Categorieën">
+    <a href="#top" class="is-dim" data-cat="alles">Alles</a>
+    <a href="#caps" data-cat="caps">Caps</a>
+    <a href="#druppels" data-cat="druppels">Druppels</a>
+    <a href="#vloeibaar" data-cat="vloeibaar">Vloeibaar</a>
+  </nav>
+  <a href="#top" class="logo" aria-label="LifeAid, home">LIFEAID</a>
+  <div class="header__icons">
+    <form class="search" data-search role="search">
+      <label for="q" class="sr-only">Zoeken</label>
+      <input id="q" type="search" placeholder="Zoek een supplement" autocomplete="off" data-search-input>
+    </form>
+    <button type="button" class="icon-btn" data-search-toggle aria-label="Zoeken"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
+    <a href="#account" class="icon-btn" aria-label="Account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1.2-3.8 4-5.6 7.5-5.6s6.3 1.8 7.5 5.6"/></svg></a>
+    <button type="button" class="icon-btn icon-btn--cart" data-cart-open aria-label="Winkelwagen"><svg viewBox="0 0 24 24"><path d="M4 9h16l-1.4 10.5H5.4L4 9z"/><path d="M8.5 9l3.5-5 3.5 5"/></svg><span data-cart-count>(0)</span></button>
   </div>
 </header>
 
 <main id="main">
   <span id="top"></span>
 
-  <!-- Brand statement (H1) -->
-  <section class="statement">
-    <p class="mono muted statement__eyebrow reveal">(For those who know)</p>
-    <h1 class="statement__h1 reveal">Supplementen die een stap verder gaan. <span class="soft">Meer dan 20 jaar eigen onderzoek en productontwikkeling — geen private label merk dat meelift op een hype,</span> en altijd met persoonlijk en eerlijk advies.</h1>
-  </section>
-
-  <!-- Collection head -->
-  <section class="coll" id="alles">
-    <div class="coll__head">
-      <h2 class="coll__title reveal">Supplementen <sup class="coll__count" data-total>(6)</sup></h2>
-      <p class="coll__intro reveal">Voor wie verder kijkt dan de standaard. Natuurlijke supplementen, ontwikkeld vanuit een passie voor moleculen.</p>
+  <!-- Hero banner -->
+  <section class="hero">
+    <picture class="hero__pic">
+      <img src="assets/img/collectie.jpg" alt="De volledige LifeAid collectie" data-parallax>
+    </picture>
+    <div class="hero__text">
+      <h1 class="hero__title">Supplementen<sup>6</sup></h1>
+      <p class="hero__intro">Voor wie verder kijkt dan de standaard. Natuurlijke supplementen met eigen onderzoek en persoonlijk advies.</p>
     </div>
-    <figure class="banner">
-      <img src="assets/img/collectie.jpg" alt="De volledige LifeAid collectie op een rij" data-parallax>
-      <figcaption class="banner__cap mono">
-        <span>(06) Formules</span><span>Caps · Druppels · Vloeibaar</span>
-      </figcaption>
-    </figure>
   </section>
 
-  <!-- Sticky sub-nav + tools -->
-  <div class="subnav" data-subnav>
-    <nav class="subnav__links" aria-label="Spring naar">
-      <a href="#caps" data-jump="caps">Caps <span>3</span></a>
-      <a href="#druppels" data-jump="druppels">Druppels <span>2</span></a>
-      <a href="#vloeibaar" data-jump="vloeibaar">Vloeibaar <span>1</span></a>
-      <a href="#aanpak" data-jump="aanpak">Onze aanpak</a>
-      <a href="#reviews" data-jump="reviews">Reviews <span>9,6</span></a>
+  <!-- Segmented tabs (sticky) -->
+  <div class="tabs-wrap" data-tabs-wrap>
+    <nav class="tabs" aria-label="Spring naar">
+      <span class="tabs__pill" data-pill aria-hidden="true"></span>
+      <a href="#caps" class="tabs__tab is-active" data-tab="caps">Caps</a>
+      <a href="#druppels" class="tabs__tab" data-tab="druppels">Druppels</a>
+      <a href="#vloeibaar" class="tabs__tab" data-tab="vloeibaar">Vloeibaar</a>
+      <a href="#aanbieding" class="tabs__tab" data-tab="aanbieding">Aanbieding</a>
     </nav>
-    <label class="sort mono">
-      <span>Sorteer</span>
-      <select data-sort>
-        <option value="default">Aanbevolen</option>
-        <option value="asc">Prijs laag–hoog</option>
-        <option value="desc">Prijs hoog–laag</option>
-        <option value="az">Naam A–Z</option>
-      </select>
-    </label>
   </div>
 
-  <!-- Section: Caps -->
-  <section class="group" id="caps" data-group="caps">
-    <header class="group__head">
-      <h2>Caps <span class="group__n">(3)</span></h2>
-      <p class="mono muted">90 capsules per pot</p>
-    </header>
-    <div class="grid" data-grid>
-      <article class="card reveal" id="p-tmq-caps" data-price="65" data-name="TMQ caps">
-        <div class="card__frame">
-          <a href="#tmq-caps" class="card__media">
-            <img class="card__bottle" src="assets/img/tmq-caps.png" alt="LifeAid™ TMQ caps" style="--h:74%">
-            <img class="card__closeup" src="assets/img/cu-tmq-caps.jpg" alt="" loading="lazy">
-            <span class="card__tag mono">Bestseller</span>
-          </a>
-          <button class="card__add mono" type="button" data-add data-id="tmq-caps">Toevoegen <span>+</span></button>
+  <!-- Caps -->
+  <section class="sec" id="caps" data-sec>
+    <h2 class="sec__title">Caps<sup>3</sup></h2>
+    <div class="grid">
+      <article class="card" data-name="tmq caps thymoquinone triphala">
+        <div class="card__media">
+          <a href="#tmq-caps"><img src="assets/img/tmq-caps.png" alt="LifeAid™ TMQ caps" style="--h:86%"></a>
+          <button type="button" class="card__plus" data-add="tmq-caps" aria-label="TMQ caps toevoegen aan winkelwagen"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
         </div>
-        <p class="card__rating mono">Met Triphala en Thymoquinone</p>
-        <div class="card__row"><a href="#tmq-caps" class="card__name">TMQ caps</a><span class="card__price">€65,00</span></div>
-        <p class="card__size mono muted">90 capsules</p>
+        <p class="card__meta">Met Triphala en Thymoquinone</p>
+        <h3 class="card__name"><a href="#tmq-caps">TMQ caps</a></h3>
+        <p class="card__price">€65 <span>90 capsules</span></p>
       </article>
 
-      <article class="card reveal" id="p-triphala" data-price="33.5" data-name="Triphala">
-        <div class="card__frame">
-          <a href="#triphala" class="card__media">
-            <img class="card__bottle" src="assets/img/triphala.png" alt="LifeAid™ Triphala" style="--h:74%">
-            <img class="card__closeup" src="assets/img/cu-triphala.jpg" alt="" loading="lazy">
-            <span class="card__tag card__tag--sale mono">Aanbieding</span>
-          </a>
-          <button class="card__add mono" type="button" data-add data-id="triphala">Toevoegen <span>+</span></button>
+      <article class="card" data-name="triphala amla beheda harada">
+        <div class="card__media">
+          <a href="#triphala"><img src="assets/img/triphala.png" alt="LifeAid™ Triphala" style="--h:86%"></a>
+          <button type="button" class="card__plus" data-add="triphala" aria-label="Triphala toevoegen aan winkelwagen"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
         </div>
-        <p class="card__rating mono">Verrijkt met Amla, Beheda en Harada</p>
-        <div class="card__row"><a href="#triphala" class="card__name">Triphala</a><span class="card__price">€33,50</span></div>
-        <p class="card__size mono muted">90 capsules</p>
+        <p class="card__meta">Verrijkt met Amla, Beheda en Harada</p>
+        <h3 class="card__name"><a href="#triphala">Triphala</a></h3>
+        <p class="card__price">€33,50 <span>90 capsules</span></p>
+        <p class="badge">Aanbieding</p>
       </article>
 
-      <article class="card reveal" id="p-ecs-balance" data-price="54.5" data-name="ECS balance">
-        <div class="card__frame">
-          <a href="#ecs-balance" class="card__media">
-            <img class="card__bottle" src="assets/img/ecs-balance.png" alt="LifeAid™ ECS balance" style="--h:74%">
-            <img class="card__closeup" src="assets/img/cu-ecs-balance.jpg" alt="" loading="lazy">
-          </a>
-          <button class="card__add mono" type="button" data-add data-id="ecs-balance">Toevoegen <span>+</span></button>
+      <article class="card" data-name="ecs balance kruidnagel caryofylleen">
+        <div class="card__media">
+          <a href="#ecs-balance"><img src="assets/img/ecs-balance.png" alt="LifeAid™ ECS balance" style="--h:86%"></a>
+          <button type="button" class="card__plus" data-add="ecs-balance" aria-label="ECS balance toevoegen aan winkelwagen"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
         </div>
-        <p class="card__rating mono">Op basis van kruidnagel</p>
-        <div class="card__row"><a href="#ecs-balance" class="card__name">ECS balance</a><span class="card__price">€54,50</span></div>
-        <p class="card__size mono muted">90 capsules</p>
+        <p class="card__meta">Op basis van kruidnagel</p>
+        <h3 class="card__name"><a href="#ecs-balance">ECS balance</a></h3>
+        <p class="card__price">€54,50 <span>90 capsules</span></p>
       </article>
-
-      <aside class="tile tile--dark reveal">
-        <p class="mono">(Wetenschap)</p>
-        <p class="tile__big">Wist je dat er een molecuul in kruidnagel is die zich gedraagt als cannabinoïde?</p>
-        <a href="#aanpak" class="arrow-link">Lees meer <span class="arrow">→</span></a>
-      </aside>
     </div>
   </section>
 
-  <!-- Section: Druppels -->
-  <section class="group" id="druppels" data-group="druppels">
-    <header class="group__head">
-      <h2>Druppels &amp; serum <span class="group__n">(2)</span></h2>
-      <p class="mono muted">Met druppelaar</p>
-    </header>
-    <div class="grid" data-grid>
-      <article class="card reveal" id="p-tmq-serum" data-price="49.95" data-name="TMQ serum">
-        <div class="card__frame">
-          <a href="#tmq-serum" class="card__media">
-            <img class="card__bottle" src="assets/img/tmq-serum.png" alt="LifeAid™ TMQ serum" style="--h:52%">
-            <img class="card__closeup" src="assets/img/cu-tmq-serum.jpg" alt="" loading="lazy">
-          </a>
-          <button class="card__add mono" type="button" data-add data-id="tmq-serum">Toevoegen <span>+</span></button>
+  <!-- Druppels -->
+  <section class="sec" id="druppels" data-sec>
+    <h2 class="sec__title">Druppels<sup>2</sup></h2>
+    <div class="grid">
+      <article class="card" data-name="tmq serum thymoquinone huid">
+        <div class="card__media">
+          <a href="#tmq-serum"><img src="assets/img/tmq-serum.png" alt="LifeAid™ TMQ serum" style="--h:56%"></a>
+          <button type="button" class="card__plus" data-add="tmq-serum" aria-label="TMQ serum toevoegen aan winkelwagen"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
         </div>
-        <p class="card__rating mono">Serum bij puistjes en onzuiverheden</p>
-        <div class="card__row"><a href="#tmq-serum" class="card__name">TMQ serum</a><span class="card__price">€49,95</span></div>
-        <p class="card__size mono muted">Druppelflesje</p>
+        <p class="card__meta">Serum bij puistjes en onzuiverheden</p>
+        <h3 class="card__name"><a href="#tmq-serum">TMQ serum</a></h3>
+        <p class="card__price">€49,95 <span>druppelflesje</span></p>
       </article>
 
-      <article class="card reveal" id="p-immutines" data-price="19.95" data-name="Immutines">
-        <div class="card__frame">
-          <a href="#immutines" class="card__media">
-            <img class="card__bottle" src="assets/img/immutines.png" alt="LifeAid Immutines™" style="--h:76%">
-            <img class="card__closeup" src="assets/img/cu-immutines.jpg" alt="" loading="lazy">
-            <span class="card__tag mono">Varianten</span>
-          </a>
-          <a class="card__add mono" href="#immutines">Opties kiezen <span>→</span></a>
+      <article class="card" data-name="immutines zeewater beringzee">
+        <div class="card__media">
+          <a href="#immutines"><img src="assets/img/immutines.png" alt="LifeAid Immutines™" style="--h:90%"></a>
+          <a href="#immutines" class="card__plus" aria-label="Immutines: opties kiezen"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></a>
+          <div class="card__variants" aria-hidden="true"><span>Meerdere varianten</span></div>
         </div>
-        <p class="card__rating mono">Zeewaterconcentraat uit de Beringzee</p>
-        <div class="card__row"><a href="#immutines" class="card__name">Immutines™</a><span class="card__price">€19,95 – €62,91</span></div>
-        <p class="card__size mono muted">Meerdere varianten</p>
+        <p class="card__meta">Zeewaterconcentraat uit de Beringzee</p>
+        <h3 class="card__name"><a href="#immutines">Immutines™</a><i class="sq" title="Meerdere varianten"></i></h3>
+        <p class="card__price">€19,95 – €62,91 <span>varianten</span></p>
       </article>
-
-      <aside class="tile tile--photo reveal">
-        <img src="assets/img/panacea.jpg" alt="Druppelaar boven een LifeAid flesje" loading="lazy">
-        <div class="tile__over">
-          <p class="mono">(Advies)</p>
-          <p class="tile__big">Twijfel je welke formule bij je past?</p>
-          <a href="#advies" class="btn btn--light">Vrijblijvend advies <span class="arrow">→</span></a>
-        </div>
-      </aside>
     </div>
   </section>
 
-  <!-- Section: Vloeibaar -->
-  <section class="group" id="vloeibaar" data-group="vloeibaar">
-    <header class="group__head">
-      <h2>Vloeibaar <span class="group__n">(1)</span></h2>
-      <p class="mono muted">250 ml</p>
-    </header>
-    <div class="grid" data-grid>
-      <article class="card reveal" id="p-silicium" data-price="52.5" data-name="Silicium">
-        <div class="card__frame">
-          <a href="#silicium" class="card__media">
-            <img class="card__bottle" src="assets/img/silicium.png" alt="LifeAid™ Silicium" style="--h:70%">
-            <img class="card__closeup" src="assets/img/cu-silicium.jpg" alt="" loading="lazy">
-            <span class="card__tag mono">Bestseller</span>
-          </a>
-          <button class="card__add mono" type="button" data-add data-id="silicium">Toevoegen <span>+</span></button>
+  <!-- Vloeibaar -->
+  <section class="sec" id="vloeibaar" data-sec>
+    <h2 class="sec__title">Vloeibaar<sup>1</sup></h2>
+    <div class="grid">
+      <article class="card" data-name="silicium bindweefsel huid">
+        <div class="card__media">
+          <a href="#silicium"><img src="assets/img/silicium.png" alt="LifeAid™ Silicium" style="--h:84%"></a>
+          <button type="button" class="card__plus" data-add="silicium" aria-label="Silicium toevoegen aan winkelwagen"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
         </div>
-        <p class="card__rating mono">Voor bindweefsel in de huid</p>
-        <div class="card__row"><a href="#silicium" class="card__name">Silicium</a><span class="card__price">€52,50</span></div>
-        <p class="card__size mono muted">250 ml · 83 dagen</p>
+        <p class="card__meta">Voor bindweefsel in de huid</p>
+        <h3 class="card__name"><a href="#silicium">Silicium</a></h3>
+        <p class="card__price">€52,50 <span>250 ml</span></p>
       </article>
-
-      <aside class="tile tile--quote reveal">
-        <p class="mono">(Hilde, Heist)</p>
-        <p class="tile__big">“Ik neem silicium nu ongeveer 10 maanden, eerste haargroei na 3 à 4 maanden.”</p>
-        <a href="#reviews" class="arrow-link">Alle ervaringen <span class="arrow">→</span></a>
-      </aside>
     </div>
   </section>
 
-  <!-- Approach -->
-  <section class="approach" id="aanpak">
-    <div class="approach__media"><img src="assets/img/ecs-sfeer.jpg" alt="LifeAid ECS balance caps met druppelflesje" loading="lazy" data-parallax></div>
-    <div class="approach__body">
-      <p class="mono muted">(Het plan)</p>
-      <h2 class="h-xl reveal">Onze weg begint bij voeding en supplementen. <span class="soft">Onze kracht daarbij is het advies.</span></h2>
-      <ol class="steps">
-        <li class="step reveal"><span class="mono">01</span><div><h3>Meer dan 20 jaar</h3><p>Eigen onderzoek en productontwikkeling. Wij zijn geen private label merk dat meelift op een hype.</p></div></li>
-        <li class="step reveal"><span class="mono">02</span><div><h3>Eigen therapeuten netwerk</h3><p>Een geliefd merk onder natuurgeneeskundig therapeuten die jou voorzien van het beste advies en begeleiding.</p></div></li>
-        <li class="step reveal"><span class="mono">03</span><div><h3>Vrijblijvend advies op maat</h3><p>Heb jij gezondheidsvragen of vragen over (onze) supplementen? Neem vrijblijvend contact met ons op.</p></div></li>
-      </ol>
-      <a href="#advies" class="btn">Vrijblijvend advies <span class="arrow">→</span></a>
+  <!-- Aanbieding -->
+  <section class="sec" id="aanbieding" data-sec>
+    <h2 class="sec__title">Aanbieding<sup>1</sup></h2>
+    <div class="grid">
+      <article class="card" data-name="triphala aanbieding">
+        <div class="card__media">
+          <a href="#triphala"><img src="assets/img/triphala.png" alt="LifeAid™ Triphala" style="--h:86%"></a>
+          <button type="button" class="card__plus" data-add="triphala" aria-label="Triphala toevoegen aan winkelwagen"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+        </div>
+        <p class="card__meta">Verrijkt met Amla, Beheda en Harada</p>
+        <h3 class="card__name"><a href="#triphala">Triphala</a></h3>
+        <p class="card__price">€33,50 <span>90 capsules</span></p>
+        <p class="badge">Aanbieding</p>
+      </article>
     </div>
   </section>
 
-  <!-- Reviews -->
-  <section class="reviews" id="reviews">
-    <div class="reviews__head">
-      <p class="reviews__score">9,6</p>
-      <div>
-        <p class="mono muted">(Kiyoh)</p>
-        <p class="reviews__sub">LifeAid™ scoort een 9,6. Meer dan 95% beveelt ons aan.</p>
-      </div>
-    </div>
-    <div class="reviews__grid">
-      <figure class="review reveal"><blockquote>“Na half jaar gebruik merk je duidelijk aan mijn huid en haar!!! Ik kan niet meer zonder!!!”</blockquote><figcaption class="mono">Xiaodan, Coevorden</figcaption></figure>
-      <figure class="review reveal"><blockquote>“Ik gebruik nu 7 maanden verschillende supplementen van Life aid waaronder silicium, Fulvinezuur en B1. Mijn overall well-being is enorm vooruitgegaan.”</blockquote><figcaption class="mono">Jasmijn, Amsterdam</figcaption></figure>
-      <figure class="review reveal"><blockquote>“Na jaren (wat zeg ik, na decennia) brokkelende nagels bij alles wat ik deed, heb ik sterke, gezonde, sneller groeiende nagels.”</blockquote><figcaption class="mono">Cecilia, Arnhem</figcaption></figure>
-    </div>
-  </section>
-
-  <!-- Therapists -->
-  <section class="network" id="therapeuten">
-    <div>
-      <p class="mono muted">(Professioneel therapeuten netwerk)</p>
-      <h2 class="h-xl reveal">Advies en begeleiding <span class="soft">als doorslaggevende factor.</span></h2>
-      <p class="network__txt">Wij hebben een uitgebreid netwerk van therapeuten en experts waarmee we samenwerken om onze klanten te voorzien van het beste advies en gepersonaliseerde ondersteuning.</p>
-      <div class="network__btns"><a href="#netwerk" class="btn">Over ons netwerk <span class="arrow">→</span></a><a href="#waar" class="arrow-link">Waar te koop <span class="arrow">→</span></a></div>
-    </div>
-    <figure class="network__map"><img src="assets/img/therapeuten-kaart.jpg" alt="Kaart van Nederland met LifeAid therapeuten" loading="lazy"></figure>
-  </section>
+  <p class="empty" data-empty hidden>Geen zoekresultaten</p>
 </main>
 
-<!-- Footer -->
-<footer class="footer" id="advies">
-  <div class="footer__top">
-    <div class="footer__news">
-      <p class="mono">(Nieuwsbrief)</p>
-      <p class="footer__lead">Schrijf je in voor de nieuwsbrief &amp; ontvang 10% korting</p>
-      <form class="news" data-news>
-        <label for="nl" class="sr-only">E-mailadres</label>
-        <input id="nl" type="email" placeholder="E-mailadres" required>
-        <button type="submit">Aanmelden <span class="arrow">→</span></button>
-      </form>
-      <p class="news__msg mono" data-news-msg role="status"></p>
-    </div>
-    <nav class="footer__links" aria-label="Footer">
-      <a class="link-line" href="#verhaal">Ons verhaal</a><a class="link-line" href="#werken">Werken bij</a><a class="link-line" href="#contact">Contact</a><a class="link-line" href="#verzending">Verzending &amp; retourneren</a><a class="link-line" href="#therapeuten">Voor therapeuten</a><a class="link-line" href="#wettelijk">Wettelijk</a>
-    </nav>
-    <div class="footer__contact">
-      <p>Eekhorstweg 31E<br>7942 KC Meppel<br><a class="link-line" href="mailto:info@lifeaid.io">info@lifeaid.io</a></p>
-      <p class="mono muted">KVK 87033046 · BTW NL864183380B01</p>
-      <p class="footer__social"><a class="link-line" href="https://www.instagram.com/" target="_blank" rel="noopener">Instagram ↗</a><a class="link-line" href="https://www.facebook.com/" target="_blank" rel="noopener">Facebook ↗</a></p>
-    </div>
+<footer class="footer">
+  <nav class="footer__links" aria-label="Footer">
+    <a href="#verhaal">Ons verhaal</a><a href="#werken">Werken bij</a><a href="#contact">Contact</a><a href="#retourneren">Retourneren</a><a href="#therapeuten">Voor therapeuten</a><a href="#wettelijk">Wettelijk</a><a href="#cookies">Cookie-instellingen</a>
+  </nav>
+  <div class="footer__right">
+    <a href="https://www.instagram.com/" target="_blank" rel="noopener" class="icon-btn" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/></svg></a>
+    <a href="https://www.facebook.com/" target="_blank" rel="noopener" class="icon-btn" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8.5h2.5V5H14c-2.2 0-3.6 1.6-3.6 3.8V11H8v3.4h2.4V21H14v-6.6h2.4l.6-3.4h-3V9.2c0-.4.3-.7.7-.7z"/></svg></a>
+    <span class="footer__copy">LifeAid™ © 2026</span>
   </div>
-  <p class="footer__mark" aria-hidden="true">LIFEAID™</p>
-  <div class="footer__bottom mono"><span>LifeAid™ © 2026</span><span>For those who know</span><a href="#top" class="link-line">Terug naar boven ↑</a></div>
 </footer>
 
 <!-- Cart drawer -->
@@ -297,14 +183,14 @@
   <aside class="drawer__panel" role="dialog" aria-modal="true" aria-labelledby="cart-title">
     <header class="drawer__head">
       <h2 id="cart-title">Je winkelwagen <span data-cart-count>(0)</span></h2>
-      <button type="button" class="drawer__x" data-cart-close aria-label="Sluiten">×</button>
+      <button type="button" class="drawer__x" data-cart-close aria-label="Sluiten"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <ul class="drawer__list" data-cart-list></ul>
-    <p class="drawer__empty mono muted" data-cart-empty>Je winkelwagen is leeg.</p>
+    <p class="drawer__empty" data-cart-empty>Je winkelwagen is leeg.</p>
     <footer class="drawer__foot">
-      <div class="drawer__total"><span>Subtotaal</span><b data-cart-total>€0,00</b></div>
-      <a href="#afrekenen" class="btn btn--block">Afrekenen <span class="arrow">→</span></a>
-      <p class="mono muted">Vragen? Vraag vrijblijvend advies.</p>
+      <div class="drawer__total"><span>Subtotaal</span><b data-cart-total>€0</b></div>
+      <a href="#afrekenen" class="btn">Afrekenen</a>
+      <p class="drawer__note">Vragen? Vraag vrijblijvend advies.</p>
     </footer>
   </aside>
 </div>
