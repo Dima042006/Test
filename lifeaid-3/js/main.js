@@ -129,8 +129,8 @@
       const p = clamp01(scrollY / (vh * 0.85));
       const e = p * p * (3 - 2 * p);
       // scale from full size to header size (~0.24) and slide up to the header row
-      const sc = 1 - e * 0.62;
-      h1.style.transform = `scale(${sc.toFixed(4)}) translateY(${(-e * 64 * (innerWidth / 1440) / sc).toFixed(2)}px)`;
+      const sc = 1 - e * 0.53;
+      h1.style.transform = `scale(${sc.toFixed(4)}) translateY(${(-e * 66 * (innerWidth / 1440) / sc).toFixed(2)}px)`;
       h1.style.opacity = String(1 - clamp01((p - 0.82) / 0.18));
       h1.classList.toggle('is-gone', p >= 1);
       document.body.classList.toggle('h1-on', p < 1);
