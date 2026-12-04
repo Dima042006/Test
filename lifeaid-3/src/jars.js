@@ -3,7 +3,7 @@ import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, LatheGeometry, CylinderGeometry, PlaneGeometry,
   SphereGeometry, Vector2, Vector3, MeshPhysicalMaterial, MeshStandardMaterial, MeshBasicMaterial,
   CanvasTexture, SRGBColorSpace, ACESFilmicToneMapping, PMREMGenerator, DirectionalLight, AmbientLight,
-  Raycaster, MathUtils
+  Raycaster, MathUtils, WebGLRenderTarget, HalfFloatType, LinearFilter, OrthographicCamera, ShaderMaterial
 } from 'three';
 
 class Clock {
@@ -239,62 +239,154 @@ const clamp01 = (t) => Math.min(Math.max(t, 0), 1);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ */
-/* 1. Hero: product switcher, drag to rotate                           */
+/* 1. Hero: six jars + interactive water surface (OTTO-style)          */
 /* ------------------------------------------------------------------ */
+const FS_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+const SIM_FRAG = `
+precision highp float;
+uniform sampler2D tPrev; uniform vec2 res; uniform vec2 mouse; uniform float force; uniform float radius; uniform float aspect;
+varying vec2 vUv;
+void main(){
+  vec2 e = 1.0 / res;
+  vec4 d = texture2D(tPrev, vUv);
+  float n = (texture2D(tPrev, vUv + vec2(e.x, 0.0)).r + texture2D(tPrev, vUv - vec2(e.x, 0.0)).r +
+             texture2D(tPrev, vUv + vec2(0.0, e.y)).r + texture2D(tPrev, vUv - vec2(0.0, e.y)).r) * 0.5 - d.g;
+  n *= 0.984;
+  vec2 dv = vUv - mouse; dv.x *= aspect;
+  n += force * smoothstep(radius, 0.0, length(dv));
+  gl_FragColor = vec4(n, d.r, 0.0, 1.0);
+}`;
+
+const OUT_FRAG = `
+precision highp float;
+uniform sampler2D tScene; uniform sampler2D tSim; uniform vec2 simRes; uniform float time;
+varying vec2 vUv;
+float h(vec2 uv){ return texture2D(tSim, uv).r; }
+void main(){
+  vec2 e = 1.0 / simRes;
+  float hx = h(vUv + vec2(e.x, 0.0)) - h(vUv - vec2(e.x, 0.0));
+  float hy = h(vUv + vec2(0.0, e.y)) - h(vUv - vec2(0.0, e.y));
+  vec2 off = vec2(hx, hy) * 0.02;
+  vec3 col;
+  col.r = texture2D(tScene, vUv + off * 1.04).r;
+  col.g = texture2D(tScene, vUv + off).g;
+  col.b = texture2D(tScene, vUv + off * 0.96).b;
+  vec3 nrm = normalize(vec3(-hx * 5.0, -hy * 5.0, 1.0));
+  float spec = pow(max(dot(nrm, normalize(vec3(-0.45, 0.6, 0.66))), 0.0), 70.0);
+  float rim = smoothstep(0.002, 0.06, abs(hx) + abs(hy));
+  col += spec * 0.32 * vec3(0.86, 0.95, 0.80) + rim * 0.02;
+  gl_FragColor = vec4(col, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}`;
+
+const BG_FRAG = `
+varying vec2 vUv;
+void main(){
+  vec2 p = vUv - vec2(0.5, 0.40); p.x *= 1.6;
+  float d = length(p);
+  vec3 c0 = vec3(0.075, 0.105, 0.055);   // light spot
+  vec3 c1 = vec3(0.022, 0.034, 0.017); // mid
+  vec3 c2 = vec3(0.007, 0.011, 0.006);  // edge (dark green)
+  vec3 col = mix(c0, c1, smoothstep(0.0, 0.42, d));
+  col = mix(col, c2, smoothstep(0.35, 0.95, d));
+  gl_FragColor = vec4(col, 1.0);
+}`;
+
 function initHero(canvas) {
-  const st = createStage(canvas, { fov: 24, exposure: 1.08 });
-  const cache = {};
-  const get = (id) => {
-    if (!cache[id]) { const g = makeProduct(id, st.renderer); g.position.y = -g.userData.height / 2; cache[id] = g; }
-    return cache[id];
-  };
-  const pivot = new Group(); st.scene.add(pivot);
-  st.camera.position.set(0, 0.6, 14.6); st.camera.lookAt(0, 0.1, 0);
+  const st = createStage(canvas, { fov: 26, exposure: 1.1 });
+  const { renderer, scene, camera } = st;
+  renderer.autoClear = true;
 
-  let current = get('tmq-caps'); pivot.add(current);
-  let queued = null; let phase = 'in'; let pt = reduceMotion ? 1 : 0; // phase: 'in' | 'idle' | 'out'
-  let rotY = -0.35, vel = 0, dragging = false, lastX = 0, tiltX = 0, targetTilt = 0;
+  // backdrop
+  const bg = new Mesh(new PlaneGeometry(90, 50), new ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: BG_FRAG, depthWrite: false, toneMapped: false }));
+  bg.position.set(0, 4, -16); scene.add(bg);
 
-  const show = (id) => {
-    if (cache[id] === current && phase !== 'out') return;
-    queued = id;
-    if (phase !== 'out') { phase = 'out'; pt = 0; }
-  };
-
-  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId); canvas.classList.add('is-grab'); });
-  canvas.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    targetTilt = ((e.clientY - r.top) / r.height - 0.5) * 0.22;
-    if (!dragging) return;
-    const dx = e.clientX - lastX; lastX = e.clientX;
-    vel = dx * 0.0045; rotY += dx * 0.009;
+  // the lineup
+  const order = ['silicium', 'tmq-serum', 'triphala', 'tmq-caps', 'immutines', 'ecs-balance'];
+  const xs = [-4.6, -2.9, -1.2, 0.9, 2.6, 4.3].map((v) => v * 1.05);
+  const jars = order.map((id, i) => {
+    const j = makeProduct(id, renderer); j.position.set(xs[i], -4, i % 2 ? -0.4 : 0.3); j.rotation.y = (i - 2.5) * -0.08; scene.add(j); return j;
   });
-  const up = () => { dragging = false; canvas.classList.remove('is-grab'); };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  camera.position.set(0, 2.2, 24); const look = new Vector3(0, 3.7, 0); camera.lookAt(look);
 
-  const clock = new Clock();
+  // render targets
+  const fsGeo = new PlaneGeometry(2, 2);
+  const fsCam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const simMat = new ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: SIM_FRAG, uniforms: {
+    tPrev: { value: null }, res: { value: new Vector2() }, mouse: { value: new Vector2(-1, -1) }, force: { value: 0 }, radius: { value: 0.03 }, aspect: { value: 1 } } });
+  const outMat = new ShaderMaterial({ vertexShader: FS_VERT, fragmentShader: OUT_FRAG, uniforms: {
+    tScene: { value: null }, tSim: { value: null }, simRes: { value: new Vector2() }, time: { value: 0 } } });
+  const simScene = new Scene(); simScene.add(new Mesh(fsGeo, simMat));
+  const outScene = new Scene(); outScene.add(new Mesh(fsGeo, outMat));
+  let sceneRT, simA, simB;
+  const makeRT = (w, h, samples = 0) => new WebGLRenderTarget(w, h, { type: HalfFloatType, minFilter: LinearFilter, magFilter: LinearFilter, depthBuffer: samples > 0, samples });
+  const setup = () => {
+    const pr = renderer.getPixelRatio();
+    const w = Math.max(2, Math.floor(canvas.clientWidth * pr)); const h = Math.max(2, Math.floor(canvas.clientHeight * pr));
+    [sceneRT, simA, simB].forEach((r) => r && r.dispose());
+    sceneRT = makeRT(w, h, 4);
+    const sw = Math.max(2, Math.floor(canvas.clientWidth / 3)); const sh = Math.max(2, Math.floor(canvas.clientHeight / 3));
+    simA = makeRT(sw, sh); simB = makeRT(sw, sh);
+    simMat.uniforms.res.value.set(sw, sh); outMat.uniforms.simRes.value.set(sw, sh);
+    simMat.uniforms.aspect.value = canvas.clientWidth / canvas.clientHeight;
+  };
+  new ResizeObserver(setup).observe(canvas); setup();
+
+  // pointer → drops
+  let mx = 0.5, my = 0.5, lastX = null, lastY = null, energy = 0, camX = 0, camY = 0;
+  const host = canvas.parentElement;
+  host.addEventListener('pointermove', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width; const y = 1 - (e.clientY - r.top) / r.height;
+    if (lastX !== null) energy = Math.min(1, energy + Math.hypot(x - lastX, y - lastY) * 18);
+    lastX = mx = x; lastY = my = y;
+  });
+  host.addEventListener('pointerleave', () => { lastX = lastY = null; });
+
+  // idle drops so the water is alive without a mouse
+  let nextDrop = 0.8; const drops = [];
+  const clock = new Clock(); let intro = reduceMotion ? 1 : 0;
   const loop = () => {
     requestAnimationFrame(loop);
     if (!st.isVisible()) return;
-    const dt = Math.min(clock.getDelta(), 0.05);
-    const loaded = document.body.classList.contains('is-loaded');
-    if (phase === 'in' && loaded) { pt = Math.min(1, pt + dt / (reduceMotion ? 0.01 : 1.6)); if (pt >= 1) phase = 'idle'; }
-    if (phase === 'out') {
-      pt = Math.min(1, pt + dt / 0.45);
-      if (pt >= 1) { pivot.remove(current); current = get(queued); pivot.add(current); queued = null; phase = 'in'; pt = 0; }
+    const dt = Math.min(clock.getDelta(), 0.05); const t = clock.getElapsedTime();
+    if (document.body.classList.contains('is-loaded') && intro < 1) {
+      if (intro === 0) drops.push({ x: 0.5, y: 0.3, f: 0.5, r: 0.07 });
+      intro = Math.min(1, intro + dt / 2.4);
     }
-    if (!dragging) { vel += ((reduceMotion ? 0 : 0.0035) - vel) * 0.03; rotY += vel; }
-    tiltX += (targetTilt - tiltX) * 0.05;
-    let y = 0, extra = 0, s = 1;
-    if (phase === 'in') { const e = smooth(pt); y = (1 - e) * -2.6; extra = (1 - e) * 2.2; s = 0.85 + e * 0.15; }
-    if (phase === 'out') { const e = pt * pt; y = e * 2.4; extra = -e * 1.6; s = 1 - e * 0.15; }
-    pivot.position.y = y; pivot.rotation.y = rotY + extra; pivot.rotation.x = tiltX; pivot.scale.setScalar(s);
-    st.renderer.render(st.scene, st.camera);
+    jars.forEach((j, i) => {
+      const k = smooth(clamp01(intro * 1.6 - i * 0.1));
+      j.position.y = (1 - k) * -4.5 + (reduceMotion ? 0 : Math.sin(t * 0.8 + i * 1.2) * 0.04);
+      j.rotation.y = (i - 2.5) * -0.08 + (1 - k) * 1.4 + (reduceMotion ? 0 : Math.sin(t * 0.35 + i) * 0.12);
+    });
+    camX += (((mx - 0.5) * 1.6) - camX) * 0.04; camY += (((my - 0.5) * 0.8) - camY) * 0.04;
+    camera.position.set(camX, 2.2 + camY, 24); camera.lookAt(look);
+
+    if (!reduceMotion) {
+      nextDrop -= dt;
+      if (nextDrop <= 0) { drops.push({ x: 0.15 + Math.random() * 0.7, y: 0.2 + Math.random() * 0.55, f: 0.16, r: 0.022 }); nextDrop = 2.2 + Math.random() * 2; }
+    }
+    // 1) scene → texture
+    renderer.setRenderTarget(sceneRT); renderer.render(scene, camera);
+    // 2) water simulation (2 steps)
+    for (let s = 0; s < 2; s++) {
+      let force = 0;
+      if (s === 0 && energy > 0.01 && lastX !== null) { simMat.uniforms.mouse.value.set(mx, my); simMat.uniforms.radius.value = 0.022; force = energy * 0.45; }
+      else if (s === 1 && drops.length) { const d = drops.shift(); simMat.uniforms.mouse.value.set(d.x, d.y); simMat.uniforms.radius.value = d.r; force = d.f; }
+      simMat.uniforms.force.value = force;
+      simMat.uniforms.tPrev.value = simA.texture;
+      renderer.setRenderTarget(simB); renderer.render(simScene, fsCam);
+      [simA, simB] = [simB, simA];
+    }
+    energy *= 0.86;
+    // 3) composite to screen
+    outMat.uniforms.tScene.value = sceneRT.texture; outMat.uniforms.tSim.value = simA.texture; outMat.uniforms.time.value = t;
+    renderer.setRenderTarget(null); renderer.render(outScene, fsCam);
   };
   loop();
-  // warm up the other models after the intro so switching is instant
-  setTimeout(() => PRODUCTS.forEach((p) => get(p.id)), 2500);
-  return { show };
+  return {};
 }
 
 /* ------------------------------------------------------------------ */

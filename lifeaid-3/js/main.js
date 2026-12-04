@@ -72,7 +72,7 @@
     const el = $('[data-title]');
     const sections = $$('[data-title-name]');
     fns.push(() => {
-      let name = byId[heroId].name;
+      let name = 'LifeAid™';
       sections.forEach((s) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) name = s.dataset.titleName; });
       swapText(el, name);
     });
@@ -116,6 +116,27 @@
       swapText(lab, 'Toegevoegd ✓'); setTimeout(() => swapText(lab, 'In winkelmand +'), 1500);
     });
     setTimeout(restart, 2500);
+  }
+
+
+  /* ---------- Hero: big H1 shrinks into the header, stage parallax ---------- */
+  function heroScroll() {
+    const h1 = $('[data-hero-h1]'), hero = $('.hero'), stage = $('.hero__stage'), shade = $('.hero__shade');
+    if (!h1) return;
+    const s = innerWidth / 1440;
+    fns.push(() => {
+      const vh = hero.offsetHeight;
+      const p = clamp01(scrollY / (vh * 0.85));
+      const e = p * p * (3 - 2 * p);
+      // scale from full size to header size (~0.24) and slide up to the header row
+      const sc = 1 - e * 0.76;
+      h1.style.transform = `scale(${sc.toFixed(4)}) translateY(${(-e * 52 * (innerWidth / 1440) / sc).toFixed(2)}px)`;
+      h1.style.opacity = String(1 - clamp01((p - 0.82) / 0.18));
+      h1.classList.toggle('is-gone', p >= 1);
+      document.body.classList.toggle('h1-on', p < 1);
+      if (!reduce) stage.style.translate = `0 ${(clamp01(scrollY / vh) * 32).toFixed(2)}%`;
+      shade.style.opacity = String(clamp01(scrollY / vh) * 0.55);
+    });
   }
 
   /* ---------- Story: picture column drifts ---------- */
@@ -278,7 +299,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    preloader(); reveal(); hero(); headerTitle(); storyParallax(); steps(); gallery(); card(); cursorLabel(); reviews(); composer(); news();
+    preloader(); reveal(); hero(); heroScroll(); headerTitle(); storyParallax(); steps(); gallery(); card(); cursorLabel(); reviews(); composer(); news();
     tick();
   });
 })();
